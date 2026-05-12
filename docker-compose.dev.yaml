@@ -1,0 +1,10 @@
+services:
+
+  maildev:
+    image: maildev/maildev
+    container_name: "${APP_NAME}_maildev"
+    ports: 
+      - "${MAIL_DEV_HTTP_PORT:-1080}:1080"
+      - "${MAIL_DEV_SMTP_PORT:-1025}:1025"
+    networks:
+      - pstore_network

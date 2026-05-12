@@ -1,0 +1,8 @@
+$kind: http-request
+name: "{{url}}/cources/"
+url: http://localhost:3000/cources
+method: POST
+body:
+  type: json
+  content: ""
+order: 2726075893286442

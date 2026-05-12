@@ -1,0 +1,47 @@
+{
+    "orders": [
+        {
+            "message": "Order created successfully",
+            "order_id": 12,
+            "total": 1525,
+            "status": "pending",
+            "id": "loGuiAnyKac"
+        },
+        {
+            "message": "Order created successfully",
+            "order_id": 13,
+            "total": 890,
+            "status": "pending",
+            "id": "VZaUbbuNjvY"
+        },
+        {
+            "message": "Order created successfully",
+            "order_id": 14,
+            "total": 2400,
+            "status": "pending",
+            "id": "7vuvn387Pg4"
+        },
+        {
+            "message": "Order created successfully ??",
+            "order_id": 14,
+            "total": 450,
+            "status": "prevwie",
+            "id": "jLukPni2vXc"
+        },
+        {
+            "message": "Order created successfully",
+            "order_id": 16,
+            "total": 999,
+            "status": "pending",
+            "id": "g9Mr_e3zkU4"
+        },
+        {
+            "message": "Order created successfully",
+            "order_id": 17,
+            "total": 555,
+            "status": "in previwe",
+            "id": "9JNdPEGBbtI"
+        }
+    ],
+    "$schema": "./node_modules/json-server/schema.json"
+}

@@ -1,0 +1,15 @@
+$kind: collection
+name: New Collection
+$kind: collection
+name: New Collection
+description: |-
+  This collection contains cart-related API requests for managing items in a shopping cart.
+  It includes operations to create a cart entry, retrieve cart contents, update item quantities,
+  and delete cart items. One request also includes a Postman Visualizer script to present the
+$kind: collection
+name: New Collection
+description: |-
+  This collection contains cart-related API requests for managing items in a shopping cart.
+  It includes operations to create a cart entry, retrieve cart contents, update item quantities,
+  and delete cart items. One request also includes a Postman Visualizer script to present the
+  cart response in a clearer table-based format for easier inspection during testing.

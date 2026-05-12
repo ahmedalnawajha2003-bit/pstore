@@ -1,0 +1,14 @@
+$kind: http-request
+name: create cart
+method: GET
+url: "'https://jsonplaceholder.typicode.com/todos/1')"
+order: 1000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "product_id": "{{productId}}",
+      "quantity": "{{quantity}}"
+    }

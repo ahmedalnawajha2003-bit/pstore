@@ -1,0 +1,74 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: "${APP_NAME}_nginx"
+    restart: always
+    ports:
+      - "${HTTP_PORT:-8082}:80"
+
+    volumes:
+      - ./:/var/www/html/pstore
+      - ./docker/nginx:/etc/nginx/conf.d
+    working_dir: /pstore
+    networks:
+      - pstore_network
+
+  php:
+    build:
+      context: ./docker/php
+      dockerfile: dockerfile
+    container_name: "${APP_NAME}_php"
+    volumes:
+      - ./:/var/www/html/pstore
+    networks:
+      - pstore_network
+
+  redis:
+    image: redis:alpine
+    container_name: "${APP_NAME}_redis"
+    command: redis-server --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - pstore_network
+
+  pgsql:
+    image: postgres:16
+    container_name: "${APP_NAME}_pgsql"
+    environment:
+      POSTGRES_USER: "${DB_USERNAME:-pstore}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-secret}"
+      POSTGRES_DB: "${DB_DATABASE:-pstore}"
+    depends_on:
+      - php
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - pstore_network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: "${APP_NAME}_pgadmin"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: "${PGADMIN_DEFAULT_EMAIL:-admin@admin.com}"
+      PGADMIN_DEFAULT_PASSWORD: "${PGADMIN_DEFAULT_PASSWORD:-admin}"
+    depends_on:
+      - pgsql
+    ports:
+      - "${PGADMIN_PORT:-8082}:80"
+    networks:
+      - pstore_network
+
+
+volumes:
+  pgdata:
+  redis_data:
+
+networks:
+  pstore_network:
+    name: "${APP_NAME}_net"
+    driver: bridge

@@ -1,0 +1,18 @@
+$kind: http-request
+name: get cart
+method: DELETE
+url: http://localhost:3000/cources/
+body:
+  type: json
+  content: "\r
+
+    \     {\r
+
+    \           \r
+
+    \            \"title\": \"Reac.js\",\r
+
+    \            \"descrption\": \"this cources react.js\"\r
+
+    \        }"
+order: 2000

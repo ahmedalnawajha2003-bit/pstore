@@ -1,0 +1,115 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/cart'
+order: 2001
+scripts:
+  - type: afterResponse
+    code: |
+      var data;
+      try {
+        data = pm.response.json();
+      } catch (e) {
+        pm.visualizer.set('<div style="font-family: sans-serif; padding: 12px;"><h3>Cart response</h3><p>Response is not valid JSON.</p><pre>{{body}}</pre></div>', {
+          body: pm.response.text()
+        });
+        return;
+      }
+
+      function toRows(value) {
+        if (Array.isArray(value)) {
+          return value.map(function (item, index) {
+            if (item && typeof item === 'object') {
+              return Object.assign({ index: index + 1 }, item);
+            }
+            return { index: index + 1, value: item };
+          });
+        }
+
+        if (value && typeof value === 'object') {
+          if (Array.isArray(value.items)) {
+            return value.items.map(function (item, index) {
+              if (item && typeof item === 'object') {
+                return Object.assign({ index: index + 1 }, item);
+              }
+              return { index: index + 1, value: item };
+            });
+          }
+
+          return Object.keys(value).map(function (key) {
+            var cellValue = value[key];
+            if (cellValue && typeof cellValue === 'object') {
+              cellValue = JSON.stringify(cellValue);
+            }
+            return { field: key, value: cellValue };
+          });
+        }
+
+        return [{ value: value }];
+      }
+
+      var rows = toRows(data);
+      var headers = rows.length ? Object.keys(rows[0]) : [];
+      var normalizedRows = rows.map(function (row) {
+        var copy = {};
+        headers.forEach(function (header) {
+          var value = row[header];
+          if (value && typeof value === 'object') {
+            value = JSON.stringify(value);
+          }
+          copy[header] = value;
+        });
+        return { cells: headers.map(function (header) { return copy[header]; }) };
+      });
+
+      var summary = {
+        status: pm.response.code,
+        rowCount: rows.length,
+        type: Array.isArray(data) ? 'array' : typeof data
+      };
+
+      var template = `
+      <style>
+        body { font-family: Arial, sans-serif; padding: 16px; }
+        .cards { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .card { background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; min-width: 140px; }
+        .label { font-size: 12px; color: #666; margin-bottom: 4px; text-transform: uppercase; }
+        .value { font-size: 20px; font-weight: bold; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+        th { background: #f3f3f3; }
+        tr:nth-child(even) { background: #fafafa; }
+        pre { white-space: pre-wrap; word-break: break-word; }
+      </style>
+      <h2>Cart visualization</h2>
+      <div class="cards">
+        <div class="card"><div class="label">Status</div><div class="value">{{summary.status}}</div></div>
+        <div class="card"><div class="label">Rows</div><div class="value">{{summary.rowCount}}</div></div>
+        <div class="card"><div class="label">Response Type</div><div class="value">{{summary.type}}</div></div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            {{#each headers}}
+              <th>{{this}}</th>
+            {{/each}}
+          </tr>
+        </thead>
+        <tbody>
+          {{#each rows}}
+            <tr>
+              {{#each cells}}
+                <td>{{this}}</td>
+              {{/each}}
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
+      <h3>Raw JSON</h3>
+      <pre>{{raw}}</pre>`;
+
+      pm.visualizer.set(template, {
+        summary: summary,
+        headers: headers,
+        rows: normalizedRows,
+        raw: JSON.stringify(data, null, 2)
+      });

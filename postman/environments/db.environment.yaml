@@ -1,0 +1,5 @@
+name: db
+values:
+  - key: url
+    value: 'http://localhost'
+color: 240
